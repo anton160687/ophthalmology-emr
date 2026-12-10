@@ -6,12 +6,14 @@ A public reference implementation of an ophthalmology patient chart. It demonstr
 
 ## Hosted demo
 
-Target URL: `https://45.90.34.38/`. Deployment is pending HTTPS verification.
+Open the live demo: **[https://45.90.34.38/](https://45.90.34.38/)**.
 
 | Demo account | Access |
 |---|---|
 | `clinician@example.test` | Review assigned charts and record, sign, and amend an exam |
 | `registrar@example.test` | Review demographics without clinical results |
+
+**Password for both demo accounts:** `DemoVision2026!`
 
 The hosted demo is shared. Any records you create may be visible to others using the same account. See the [walkthrough](#three-minute-walkthrough) for the suggested scenario.
 
