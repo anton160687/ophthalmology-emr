@@ -1,0 +1,18 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            - '../src/Exam/{ExamInput,ExamProblem}.php'
+            - '../src/Security/Staff.php'
+
+when@test:
+    services:
+        app.test_session_factory:
+            class: Symfony\Component\HttpFoundation\Session\Storage\MockFileSessionStorageFactory
+            arguments:
+                $savePath: '%env(default:kernel.cache_dir:TEST_RUNTIME_DIR)%/sessions'

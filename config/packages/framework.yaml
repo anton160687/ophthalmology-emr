@@ -1,0 +1,16 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    http_method_override: false
+    session:
+        cookie_secure: auto
+        cookie_httponly: true
+        cookie_samesite: lax
+    csrf_protection: true
+    php_errors:
+        log: true
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: app.test_session_factory

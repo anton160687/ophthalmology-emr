@@ -1,0 +1,41 @@
+name: ophthalmology-emr
+
+services:
+  app:
+    build:
+      context: .
+      target: hosted
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: '0'
+      APP_SECRET: ${APP_SECRET:?Generate an application secret}
+      DATABASE_URL: postgresql://emr:${DB_PASSWORD:?Set a hexadecimal database password}@db:5432/ophthalmology?serverVersion=16
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Set the password for the synthetic demo accounts}
+      PUBLIC_IP: ${PUBLIC_IP:?Set the public IPv4 address}
+    ports:
+      - '80:80'
+      - '443:443'
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - caddy-data:/data
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ophthalmology
+      POSTGRES_USER: emr
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set a hexadecimal database password}
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U emr -d ophthalmology']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - demo-data:/var/lib/postgresql/data
+
+volumes:
+  demo-data:
+  caddy-data:

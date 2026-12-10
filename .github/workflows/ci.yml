@@ -1,0 +1,56 @@
+name: Chart checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: ophthalmology_test
+          POSTGRES_USER: emr
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U emr -d ophthalmology_test"
+          --health-interval 5s
+          --health-timeout 4s
+          --health-retries 12
+    env:
+      APP_ENV: test
+      APP_DEBUG: '0'
+      DATABASE_URL: postgresql://emr@127.0.0.1:5432/ophthalmology_test?serverVersion=16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, mbstring
+          coverage: none
+          tools: composer:v2
+      - run: echo "APP_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: composer install --no-interaction --prefer-dist
+      - run: php bin/console doctrine:migrations:migrate --no-interaction
+      - run: composer analyse
+      - run: composer test
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npm run build

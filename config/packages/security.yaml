@@ -1,0 +1,37 @@
+security:
+    password_hashers:
+        App\Security\Staff: auto
+
+    providers:
+        staff:
+            id: App\Security\StaffProvider
+
+    firewalls:
+        main:
+            lazy: true
+            provider: staff
+            custom_authenticators: [App\Security\SignInAuthenticator]
+            entry_point: App\Security\SignInAuthenticator
+            login_throttling:
+                max_attempts: 5
+                interval: '1 minute'
+            logout:
+                path: api_logout
+                target: api_session
+                enable_csrf: true
+
+    access_control:
+        - { path: '^/api/session$', roles: PUBLIC_ACCESS }
+        - { path: '^/api/login$', roles: PUBLIC_ACCESS }
+        - { path: '^/api/', roles: ROLE_STAFF }
+
+when@test:
+    security:
+        password_hashers:
+            App\Security\Staff:
+                algorithm: bcrypt
+                cost: 4
+        firewalls:
+            main:
+                login_throttling:
+                    max_attempts: 30

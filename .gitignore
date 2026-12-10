@@ -1,0 +1,8 @@
+/.env.local
+/.env.*.local
+/.phpunit.result.cache
+/.impeccable/questions/
+/client/node_modules/
+/public/app/
+/var/
+/vendor/

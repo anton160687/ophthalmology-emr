@@ -1,0 +1,32 @@
+services:
+  app:
+    build:
+      context: .
+      target: demo
+    environment:
+      APP_ENV: dev
+      APP_DEBUG: '0'
+      APP_SECRET: ${APP_SECRET:?Generate an application secret}
+      DATABASE_URL: postgresql://emr:${DB_PASSWORD:?Set a hexadecimal database password}@db:5432/ophthalmology?serverVersion=16
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Set a demo login password}
+    ports:
+      - '127.0.0.1:8080:8080'
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ophthalmology
+      POSTGRES_USER: emr
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set a hexadecimal database password}
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U emr -d ophthalmology']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - demo-data:/var/lib/postgresql/data
+
+volumes:
+  demo-data:

@@ -1,0 +1,27 @@
+{
+	admin off
+	skip_install_trust
+	default_sni {$PUBLIC_IP}
+	frankenphp
+}
+
+{$PUBLIC_IP} {
+	tls {
+		issuer acme {
+			dir https://acme-v02.api.letsencrypt.org/directory
+			profile shortlived
+			disable_tlsalpn_challenge
+		}
+	}
+
+	root * /app/public
+	request_body {
+		max_size 32KB
+	}
+	header {
+		X-Robots-Tag "noindex, nofollow"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+	}
+	php_server
+}
